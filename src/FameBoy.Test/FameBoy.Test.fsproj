@@ -27,6 +27,7 @@
         <Compile Include="InstructionTests\LoadTests.fs" />
         <Compile Include="InstructionTests\LogicTests.fs" />
         <Compile Include="InstructionTests\OtherTests.fs" />
+        <Compile Include="ApuTests.fs" />
         <Compile Include="IoControllerTests.fs" />
         <Compile Include="JoypadTests.fs" />
         <Compile Include="MemoryTests.fs" />

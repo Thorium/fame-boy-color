@@ -25,3 +25,5 @@ BenchmarkDotNet.Artifacts/
 .obsidian/
 .DS_Store
 docs/index.html
+
+/publish/

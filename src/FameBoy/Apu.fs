@@ -488,6 +488,24 @@ module private Apu =
             NoiseChannel.trigger state.Channel4 registers
             updateNr52 state
 
+        // A channel whose DAC is off stops at once: NRx2 bits 3-7 clear (pulse, noise), NR30 bit 7
+        // clear (wave). Triggers already leave such a channel off.
+        if state.Channel1.Pulse.Enabled && registers[Io.Nr12] &&& 0b1111_1000uy = 0uy then
+            state.Channel1.Pulse.Enabled <- false
+            updateNr52 state
+
+        if state.Channel2.Enabled && registers[Io.Nr22] &&& 0b1111_1000uy = 0uy then
+            state.Channel2.Enabled <- false
+            updateNr52 state
+
+        if state.Channel3.Enabled && registers[Io.Nr30] &&& 0b1000_0000uy = 0uy then
+            state.Channel3.Enabled <- false
+            updateNr52 state
+
+        if state.Channel4.Enabled && registers[Io.Nr42] &&& 0b1111_1000uy = 0uy then
+            state.Channel4.Enabled <- false
+            updateNr52 state
+
         if state.Timer &&& 8191 = 0 then
             stepSequencer state
 
