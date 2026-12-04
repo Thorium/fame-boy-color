@@ -32,7 +32,7 @@ let createEmulatorWithMemory bytes ringBufferSize getJoypadState =
     let mutable normalSpeedDivider = 0
 
     let stepper () =
-        let mCycles = stepCpu cpu io
+        let mutable mCycles = stepCpu cpu io
 
         match io.DmaRequest with
         | ValueSome startPrefix ->
@@ -40,9 +40,12 @@ let createEmulatorWithMemory bytes ringBufferSize getJoypadState =
             doDmaTransfer memory startPrefix
         | ValueNone -> ()
 
-        // General-purpose HDMA (transfer all at once when triggered)
+        // General-purpose HDMA: the data moves at once, but the CPU is halted for the transfer time
+        // while everything else runs on: 8 M-cycles per 16 bytes (16 in double speed, the same time)
         if io.HdmaActive && not io.HdmaHblank then
+            let blocks = (io.HdmaLength + 15) / 16
             doHdmaTransfer memory
+            mCycles <- mCycles + blocks * (if io.DoubleSpeed then 16 else 8)
 
         // Timer, serial, and APU all run at normal speed (not affected by double speed).
         // In double speed mode, m-cycles arrive at 2x rate, so step these every other m-cycle.

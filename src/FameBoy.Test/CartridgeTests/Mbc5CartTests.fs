@@ -126,11 +126,25 @@ let ``RAM bank register uses 4 bits`` () =
 
 [<Test>]
 let ``Rumble cartridge uses only 3 bits for RAM bank`` () =
-    let cart = makeRom 4 0x1Duy 0x03uy |> createCartridge
+    let cart = makeRom 4 0x1Duy 0x04uy |> createCartridge
 
     handleCartridgeWrite cart 0x4000 0xFFuy
 
     Assert.That(cart.RamOffset, Is.EqualTo(0x07 * 0x2000))
+
+[<Test>]
+let ``RAM banks past the fitted RAM wrap around`` () =
+    let cart = makeMbc5CartWithRam 4 0x02uy // 8 KB: one bank
+
+    handleCartridgeWrite cart 0x4000 0x03uy
+
+    Assert.That(cart.RamOffset, Is.EqualTo 0)
+
+    let cart32 = makeMbc5CartWithRam 4 0x03uy // 32 KB: four banks
+
+    handleCartridgeWrite cart32 0x4000 0x05uy
+
+    Assert.That(cart32.RamOffset, Is.EqualTo(1 * 0x2000))
 
 [<Test>]
 let ``Writes above 0x6000 are no-ops`` () =

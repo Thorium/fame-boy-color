@@ -96,7 +96,8 @@ let handleCartridgeWrite (cart: Cartridge) address (value: uint8) =
             let struct (romOffset, ramOffset) = Mbc3Cart.handleCartWrite state address value
 
             cart.RomOffset <- romOffset
-            cart.RamOffset <- ramOffset
+            // RAM bank numbers past the fitted RAM wrap around (the chip ignores the upper bits)
+            cart.RamOffset <- if cart.RamCount > 0 then ramOffset % (cart.RamCount * CartRamBankSize) else 0
     | Mbc5 state ->
         if address < 0x2000 then
             if cart.RamCount > 0 then
@@ -105,7 +106,8 @@ let handleCartridgeWrite (cart: Cartridge) address (value: uint8) =
             let struct (romOffset, ramOffset) = Mbc5Cart.handleCartWrite state address value
 
             cart.RomOffset <- romOffset
-            cart.RamOffset <- ramOffset
+            // RAM bank numbers past the fitted RAM wrap around (the chip ignores the upper bits)
+            cart.RamOffset <- if cart.RamCount > 0 then ramOffset % (cart.RamCount * CartRamBankSize) else 0
 
 let readCartRam (cart: Cartridge) address =
     if not cart.RamEnabled then

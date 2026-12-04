@@ -69,6 +69,8 @@ type Memory =
                 if this.IoController.PpuMode <> PpuMode.Drawing then
                     let bankOffset = this.IoController.VramBank * 0x2000
                     this.VideoRam[bankOffset + address - 0x8000] <- v
+                else
+                    this.IoController.DroppedWrites <- this.IoController.DroppedWrites + 1
             elif address < 0xC000 then
                 if this.Cartridge.RamEnabled then
                     writeCartRam this.Cartridge address v

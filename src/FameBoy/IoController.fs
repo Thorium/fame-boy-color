@@ -43,7 +43,9 @@ type IoController =
       mutable DoubleSpeed: bool
       // Palette cache dirty flags (for PPU optimization)
       mutable BgPaletteDirty: bool
-      mutable ObjPaletteDirty: bool }
+      mutable ObjPaletteDirty: bool
+      // VRAM and palette writes ignored because the PPU was drawing (diagnostics)
+      mutable DroppedWrites: int }
 
     member this.CpuWrite fullAddress value =
         let offset = fullAddress - Io.IoMemoryOffset
@@ -89,6 +91,8 @@ type IoController =
             if this.PpuMode <> PpuMode.Drawing then
                 this.BgPaletteRam[int this.BgPaletteIndex] <- value
                 this.BgPaletteDirty <- true
+            else
+                this.DroppedWrites <- this.DroppedWrites + 1
 
             if this.BgPaletteAutoIncrement then
                 this.BgPaletteIndex <- (this.BgPaletteIndex + 1uy) &&& 0x3Fuy
@@ -109,6 +113,8 @@ type IoController =
             if this.PpuMode <> PpuMode.Drawing then
                 this.ObjPaletteRam[int this.ObjPaletteIndex] <- value
                 this.ObjPaletteDirty <- true
+            else
+                this.DroppedWrites <- this.DroppedWrites + 1
 
             if this.ObjPaletteAutoIncrement then
                 this.ObjPaletteIndex <- (this.ObjPaletteIndex + 1uy) &&& 0x3Fuy
@@ -218,4 +224,5 @@ let createIoController () =
       HdmaHblank = false
       DoubleSpeed = false
       BgPaletteDirty = true
-      ObjPaletteDirty = true }
+      ObjPaletteDirty = true
+      DroppedWrites = 0 }

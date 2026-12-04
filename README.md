@@ -34,7 +34,7 @@ There are still gaps against the real hardware that may or may not get closed:
 - No save states (only cartridge SRAM saves).
 - Hardware inaccuracies: CPU instruction-level rather than M-cycle-level timing, scanline-based rendering rather than pixel FIFOs, and a few missing hardware features/bugs.
 
-## Repo structure
+## FameBoy Repo structure
 
 - `src/FameBoy` — core emulator library (CPU, PPU, APU, memory, cartridges, IO, serial)
 - `src/FameBoy.Raylib` — native desktop front-end using Raylib
